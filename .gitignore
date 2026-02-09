@@ -67,4 +67,8 @@ uv.lock
 
 # Logs
 *.log
+minikube*
+*-amd64
+*.exe
+
 
