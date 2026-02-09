@@ -1,0 +1,15 @@
+# Helm .helmignore
+.git/
+.gitignore
+.DS_Store
+Thumbs.db
+*.swp
+*.tmp
+.vscode/
+.idea/
+specs/
+history/
+.specify/
+node_modules/
+__pycache__/
+.env*

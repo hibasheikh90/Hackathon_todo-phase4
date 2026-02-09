@@ -6,22 +6,25 @@ _src_dir = os.path.dirname(os.path.abspath(__file__))        # backend/src/
 _backend_dir = os.path.dirname(_src_dir)                      # backend/
 _project_root = os.path.dirname(_backend_dir)                 # hackathon_todo/
 
+# Add project root so backend.src.* imports used by sub-modules resolve
+# Use append to avoid shadowing stdlib modules (e.g., src/logging/ vs stdlib logging)
+if _project_root not in sys.path:
+    sys.path.append(_project_root)
 # Add src/ for bare imports (database_hf, middleware, api, etc.)
 if _src_dir not in sys.path:
-    sys.path.insert(0, _src_dir)
-# Add project root so backend.src.* imports used by sub-modules resolve
-if _project_root not in sys.path:
-    sys.path.insert(0, _project_root)
+    sys.path.append(_src_dir)
 
 # Load .env BEFORE any imports that read DATABASE_URL at import time
 from dotenv import load_dotenv
 load_dotenv(os.path.join(_backend_dir, ".env"))
 
 from fastapi import FastAPI
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
+from sqlalchemy import text
 import asyncio
 import logging
 
@@ -68,6 +71,21 @@ def create_app() -> FastAPI:
     @app.get("/")
     def read_root():
         return {"message": "Todo API is running!"}
+
+    @app.get("/health")
+    async def health_check():
+        """Health check endpoint for Kubernetes probes (no auth required).
+        Ref: specs/004-k8s-containerization/contracts/health-endpoint.md"""
+        from database import AsyncSessionLocal
+        try:
+            async with AsyncSessionLocal() as session:
+                await session.execute(text("SELECT 1"))
+            return {"status": "healthy", "service": "todo-backend", "database": "connected"}
+        except Exception as e:
+            return JSONResponse(
+                status_code=503,
+                content={"status": "unhealthy", "service": "todo-backend", "database": "disconnected", "error": str(e)},
+            )
 
     @app.on_event("startup")
     async def on_startup():

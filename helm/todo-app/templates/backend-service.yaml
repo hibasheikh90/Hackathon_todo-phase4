@@ -1,0 +1,16 @@
+# Ref: specs/004-k8s-containerization/plan.md — Backend Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: todo-backend
+  labels:
+    {{- include "todo-app.labels" . | nindent 4 }}
+    component: backend
+spec:
+  type: ClusterIP
+  ports:
+    - port: {{ .Values.backend.port }}
+      targetPort: {{ .Values.backend.port }}
+      protocol: TCP
+  selector:
+    {{- include "todo-app.backend.selectorLabels" . | nindent 4 }}

@@ -1,0 +1,74 @@
+# Ref: specs/004-k8s-containerization/contracts/helm-values.md
+
+# -- Global settings
+global:
+  namespace: todo-app
+
+# -- Backend service
+backend:
+  image:
+    repository: todo-backend
+    tag: latest
+    pullPolicy: Never
+  replicas: 1
+  port: 8000
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  healthCheck:
+    path: /health
+    livenessInitialDelay: 15
+    livenessPeriod: 30
+    readinessInitialDelay: 10
+    readinessPeriod: 10
+    timeout: 5
+    failureThreshold: 3
+
+# -- Frontend service
+frontend:
+  image:
+    repository: todo-frontend
+    tag: latest
+    pullPolicy: Never
+  replicas: 1
+  port: 3000
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  healthCheck:
+    path: /
+    livenessInitialDelay: 10
+    livenessPeriod: 10
+    readinessInitialDelay: 10
+    readinessPeriod: 10
+    timeout: 5
+    failureThreshold: 3
+
+# -- Ingress configuration
+ingress:
+  enabled: true
+  host: todo.local
+  className: nginx
+
+# -- Secrets (references only — actual values NOT stored here)
+secrets:
+  name: todo-secrets
+  # Expected keys (created via kubectl create secret):
+  # - DATABASE_URL
+  # - BETTER_AUTH_SECRET
+  # - OPENAI_API_KEY
+
+# -- ConfigMap
+config:
+  name: todo-config
+  data:
+    ACCESS_TOKEN_EXPIRE_MINUTES: "30"
+    BACKEND_URL: "http://todo-backend:8000"

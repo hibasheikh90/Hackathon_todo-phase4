@@ -1,0 +1,31 @@
+🎉 Todo App deployed successfully!
+
+1. Verify pods are running:
+
+   kubectl get pods -l app=todo-app
+
+2. Access via port-forward:
+
+   kubectl port-forward svc/todo-frontend 3000:3000
+   kubectl port-forward svc/todo-backend 8000:8000
+
+   Frontend: http://localhost:3000
+   Backend:  http://localhost:8000/health
+
+3. Access via Ingress (if enabled):
+
+   # Get Minikube IP
+   minikube ip
+
+   # Add to hosts file (as Administrator):
+   #   <minikube-ip>  todo.local
+
+   Frontend: http://todo.local
+   Backend:  http://todo.local/api/
+
+4. View logs:
+
+   kubectl logs -l component=backend -f
+   kubectl logs -l component=frontend -f
+
+See specs/004-k8s-containerization/quickstart.md for full setup instructions.

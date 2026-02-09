@@ -1,0 +1,16 @@
+# Ref: specs/004-k8s-containerization/plan.md — Frontend Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: todo-frontend
+  labels:
+    {{- include "todo-app.labels" . | nindent 4 }}
+    component: frontend
+spec:
+  type: ClusterIP
+  ports:
+    - port: {{ .Values.frontend.port }}
+      targetPort: {{ .Values.frontend.port }}
+      protocol: TCP
+  selector:
+    {{- include "todo-app.frontend.selectorLabels" . | nindent 4 }}
