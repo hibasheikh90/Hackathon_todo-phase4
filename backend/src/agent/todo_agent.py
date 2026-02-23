@@ -13,10 +13,37 @@ import sys
 import os
 from pathlib import Path
 
-from agents import Agent, Runner
+from agents import Agent, Runner, set_default_openai_client
 from agents.mcp import MCPServerStdio
+from agents.models.openai_chatcompletions import OpenAIChatCompletionsModel
+import openai
 
 logger = logging.getLogger(__name__)
+
+# Gemini client (set once at import time if key is a Google key)
+_GEMINI_CLIENT: openai.AsyncOpenAI | None = None
+_DEFAULT_MODEL: str | None = None
+
+
+def _configure_llm_client():
+    """Configure the LLM client based on the API key type.
+
+    If OPENAI_API_KEY starts with 'AIzaSy' it's a Google API key —
+    route to Gemini via the chat/completions-compatible model wrapper
+    (Gemini doesn't support the /responses endpoint used by default).
+    """
+    global _GEMINI_CLIENT, _DEFAULT_MODEL
+    api_key = os.getenv("OPENAI_API_KEY", "")
+    if api_key.startswith("AIzaSy"):
+        _GEMINI_CLIENT = openai.AsyncOpenAI(
+            api_key=api_key,
+            base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
+        )
+        _DEFAULT_MODEL = "gemini-2.0-flash"
+    # else: use default OpenAI client with gpt-4o
+
+
+_configure_llm_client()
 
 
 class AgentTimeoutError(Exception):
@@ -95,12 +122,20 @@ async def run_agent(
                 "cwd": project_root,
             },
             cache_tools_list=True,
+            client_session_timeout_seconds=60,
         ) as mcp_server:
-            agent = Agent(
+            agent_kwargs = dict(
                 name="Todo Assistant",
                 instructions=get_system_prompt(user_id),
                 mcp_servers=[mcp_server],
             )
+            if _GEMINI_CLIENT and _DEFAULT_MODEL:
+                # Gemini uses /chat/completions, not /responses
+                agent_kwargs["model"] = OpenAIChatCompletionsModel(
+                    model=_DEFAULT_MODEL,
+                    openai_client=_GEMINI_CLIENT,
+                )
+            agent = Agent(**agent_kwargs)
 
             try:
                 result = await asyncio.wait_for(

@@ -15,11 +15,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from slowapi import Limiter
 from slowapi.util import get_remote_address
 
-from backend.src.database import get_async_session
-from backend.src.models.user import User
-from backend.src.dependencies.auth import get_current_user
-from backend.src.services.chat_service import ChatService
-from backend.src.agent.todo_agent import (
+from database import get_async_session
+from models.user import User
+from dependencies.auth import get_current_user
+from services.chat_service import ChatService
+from agent.todo_agent import (
     run_agent,
     extract_tool_calls,
     AgentTimeoutError,

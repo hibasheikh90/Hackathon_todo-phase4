@@ -14,10 +14,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from slowapi import Limiter
 from slowapi.util import get_remote_address
 
-from backend.src.database import get_async_session
-from backend.src.models.user import User
-from backend.src.dependencies.auth import get_current_user
-from backend.src.chatkit.server import create_chatkit_server, TodoChatKitServer
+from database import get_async_session
+from models.user import User
+from dependencies.auth import get_current_user
+from chatkit.todo_server import create_chatkit_server, TodoChatKitServer
 from chatkit.server import StreamingResult
 
 logger = logging.getLogger(__name__)

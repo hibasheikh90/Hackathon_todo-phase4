@@ -22,9 +22,9 @@ from chatkit.types import (
 )
 from sqlmodel import select
 
-from backend.src.database import AsyncSessionLocal
-from backend.src.models.conversation import Conversation
-from backend.src.models.message import Message
+from database import AsyncSessionLocal
+from models.conversation import Conversation
+from models.message import Message
 
 
 class DatabaseChatKitStore(Store[dict]):

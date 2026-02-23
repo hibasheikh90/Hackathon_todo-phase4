@@ -6,8 +6,8 @@ from sqlmodel import select
 import json
 import uuid
 
-from backend.src.models.conversation import Conversation
-from backend.src.models.message import Message
+from models.conversation import Conversation
+from models.message import Message
 
 
 class ChatService:

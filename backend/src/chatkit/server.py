@@ -18,12 +18,12 @@ from chatkit.types import (
     UserMessageItem,
 )
 
-from backend.src.agent.todo_agent import (
+from agent.todo_agent import (
     run_agent,
     AgentTimeoutError,
     AgentConnectionError,
 )
-from backend.src.chatkit.store import DatabaseChatKitStore
+from chatkit.store import DatabaseChatKitStore
 
 logger = logging.getLogger(__name__)
 

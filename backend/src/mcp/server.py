@@ -25,16 +25,21 @@ load_dotenv(os.path.join(backend_dir, ".env"))
 
 from mcp.server.fastmcp import FastMCP
 
-# Support both import paths:
-#   - "src.*" when run from backend/ directory or in pytest
-#   - "backend.src.*" when run from project root (python -m backend.src.mcp.server)
-# Try src.* first to avoid duplicate model registration when conftest.py
-# has already loaded models via src.* path.
+# Support multiple import paths:
+#   - "database.*" when backend/src is in sys.path (app context)
+#   - "backend.src.*" when run as subprocess from project root
+import sys as _sys, os as _os
+_backend_src = _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+if _backend_src not in _sys.path:
+    _sys.path.insert(0, _backend_src)
+# Also ensure the real mcp SDK is cached before local mcp/ shadows it
+import mcp as _mcp_sdk  # noqa: F401 — cache before path changes
+
 try:
-    from src.database import AsyncSessionLocal
-    from src.models.task import TaskCreate, TaskUpdate
-    from src.services.task_service import TaskService
-    from src.errors.task_errors import TaskOwnershipError
+    from database import AsyncSessionLocal
+    from models.task import TaskCreate, TaskUpdate
+    from services.task_service import TaskService
+    from errors.task_errors import TaskOwnershipError
 except ImportError:
     from backend.src.database import AsyncSessionLocal
     from backend.src.models.task import TaskCreate, TaskUpdate

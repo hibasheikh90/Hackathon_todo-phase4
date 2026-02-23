@@ -111,10 +111,10 @@ def get_sync_session() -> Session:
 async def create_tables():
     """Create all tables in the database"""
     from sqlmodel import SQLModel
-    from .models.user import User
-    from .models.task import Task
-    from .models.conversation import Conversation
-    from .models.message import Message
+    from models.user import User  # noqa: F401
+    from models.task import Task  # noqa: F401
+    from models.conversation import Conversation  # noqa: F401
+    from models.message import Message  # noqa: F401
 
     if DATABASE_URL.startswith("sqlite"):
         # For SQLite, use sync engine
@@ -129,8 +129,8 @@ async def create_tables():
 def drop_tables():
     """Drop all tables in the database (for testing)"""
     from sqlmodel import SQLModel
-    from .models.user import User
-    from .models.task import Task
+    from models.user import User
+    from models.task import Task
 
     with sync_engine.begin() as conn:
         SQLModel.metadata.drop_all(bind=conn)
