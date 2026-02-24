@@ -71,4 +71,4 @@ minikube*
 *-amd64
 *.exe
 
-
+minikube-linux-amd64
